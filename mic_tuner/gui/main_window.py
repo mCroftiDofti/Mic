@@ -5,6 +5,8 @@ from tkinter import messagebox, ttk
 
 from mic_tuner.audio_engine import AudioEngine
 from mic_tuner.device_catalog import (
+    filter_devices_by_host_api,
+    find_default_output_device,
     find_device_by_display_name,
     list_input_devices,
     list_output_devices,
@@ -66,6 +68,7 @@ class MainWindow:
         ttk.Label(device_frame, text=ui_texts.INPUT_DEVICE_LABEL).grid(row=0, column=0, sticky="w")
         self._input_device_box = self._create_device_box(device_frame, self._selected_input_name)
         self._input_device_box.grid(row=0, column=1, sticky="ew", pady=2)
+        self._input_device_box.bind("<<ComboboxSelected>>", self._show_matching_output_devices)
         ttk.Label(device_frame, text=ui_texts.OUTPUT_DEVICE_LABEL).grid(row=1, column=0, sticky="w")
         self._output_device_box = self._create_device_box(device_frame, self._selected_output_name)
         self._output_device_box.grid(row=1, column=1, sticky="ew", pady=2)
@@ -139,7 +142,27 @@ class MainWindow:
 
     def _fill_device_boxes(self):
         self._input_device_box["values"] = [device.display_name for device in self._input_devices]
-        self._output_device_box["values"] = [device.display_name for device in self._output_devices]
+        self._show_matching_output_devices()
+
+    def _show_matching_output_devices(self, _selection_event=None):
+        """Offer only outputs with the driver type of the chosen input (Windows cannot mix them)."""
+        matching_output_devices = self._list_matching_output_devices()
+        self._output_device_box["values"] = [device.display_name for device in matching_output_devices]
+        selected_output = find_device_by_display_name(
+            matching_output_devices, self._selected_output_name.get()
+        )
+        if selected_output is None:
+            self._preselect_default_output(matching_output_devices)
+
+    def _list_matching_output_devices(self):
+        selected_input = find_device_by_display_name(self._input_devices, self._selected_input_name.get())
+        if selected_input is None:
+            return self._output_devices
+        return filter_devices_by_host_api(self._output_devices, selected_input.host_api_name)
+
+    def _preselect_default_output(self, matching_output_devices):
+        default_output = find_default_output_device(matching_output_devices)
+        self._selected_output_name.set(default_output.display_name if default_output else "")
 
     def _reload_device_lists(self):
         self._input_devices = list_input_devices()

@@ -12,6 +12,15 @@ from mic_tuner.signal_level import (
 
 BLOCK_SIZE_FRAMES = 256
 MAXIMUM_OUTPUT_CHANNELS = 2
+WASAPI_HOST_API_NAME = "Windows WASAPI"
+
+
+def create_driver_specific_settings(input_device):
+    """WASAPI refuses differing sample rates of input/output unless auto-conversion is on."""
+    if input_device.host_api_name != WASAPI_HOST_API_NAME:
+        return None
+    wasapi_settings = sounddevice.WasapiSettings(auto_convert=True)
+    return (wasapi_settings, wasapi_settings)
 
 
 class AudioEngine:
@@ -85,6 +94,7 @@ class AudioEngine:
             channels=(1, output_channel_count),
             dtype="float32",
             latency="low",
+            extra_settings=create_driver_specific_settings(input_device),
             callback=self._process_audio_block,
         )
 

@@ -28,6 +28,7 @@ ERROR_TITLE = "Fehler"
 ERROR_NO_DEVICE_SELECTED = "Bitte ein Eingangs- und ein Ausgangsgerät auswählen."
 ERROR_STREAM_FAILED = (
     "Der Audio-Stream konnte nicht gestartet werden:\n\n{}\n\n"
-    "Tipp: Ein- und Ausgang sollten denselben Treibertyp nutzen "
-    "(z. B. beide 'Windows WASAPI' oder beide 'MME')."
+    "Tipp: Ein- und Ausgang müssen denselben Treibertyp nutzen "
+    "(Angabe in Klammern, z. B. beide 'MME' oder beide 'Windows WASAPI'). "
+    "'MME' ist am kompatibelsten."
 )
