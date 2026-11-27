@@ -55,6 +55,12 @@ Unter Linux zusätzlich: `sudo apt install python3-tk libportaudio2`.
 
 ## Starten
 
+**Windows:** Doppelklick auf `start.bat`. Beim ersten Start wird automatisch eine
+lokale Python-Umgebung (`.venv`) eingerichtet. Dafür braucht es einmalig Internet.
+Danach startet das Programm direkt. Es muss nur Python installiert sein.
+
+Manuell:
+
 ```bash
 python -m mic_tuner
 ```
